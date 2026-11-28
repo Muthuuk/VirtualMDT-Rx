@@ -717,7 +717,7 @@ PRINCIPLES = pd.DataFrame([
 
 
 def _theme():
-    return gr.themes.Soft(primary_hue="teal", text_size="lg", font=["system-ui", "Segoe UI", "Arial", "sans-serif"])
+    return gr.themes.Soft(primary_hue="teal", text_size="lg", font=[gr.themes.Font(f) for f in ("system-ui", "Segoe UI", "Arial", "sans-serif")])  # Font objects, not plain strings (Gradio 6)
 
 
 # Gradio 6 takes the theme and styles in launch(); Gradio 4 and 5 take them in Blocks().
