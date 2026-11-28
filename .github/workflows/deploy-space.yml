@@ -1,0 +1,41 @@
+# Copies the app to a Hugging Face Space on every push to main, giving it a permanent web address.
+# One-off setup in GitHub: Settings -> Secrets and variables -> Actions
+#   Secret   HF_TOKEN  = a Hugging Face access token with write permission
+#   Variable HF_SPACE  = optional; the Space id (default muthuuk/virtualmdt-rx)
+# If the first run fails with '402 Payment Required', create the Space on huggingface.co
+# (New Space -> Gradio -> CPU basic, free) and run this workflow again from the Actions tab.
+name: Deploy to Hugging Face Space
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install huggingface_hub
+      - name: Upload to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          token = os.environ.get("HF_TOKEN")
+          if not token:
+              print("No HF_TOKEN secret yet - skipping the Hugging Face deploy."); raise SystemExit(0)
+          api = HfApi(token=token)
+          repo = os.environ.get("HF_SPACE") or "muthuuk/virtualmdt-rx"
+          if not api.repo_exists(repo, repo_type="space"):
+              api.create_repo(repo, repo_type="space", space_sdk="gradio")
+          # README.md carries the Space settings (title, Gradio version, app file) at its top.
+          api.upload_folder(folder_path=".", repo_id=repo, repo_type="space",
+                            allow_patterns=["app.py", "LICENSE", "README.md", "requirements.txt",
+                                            "vmdt/**", "data/**", "contracts/**"])
+          print("Deployed to https://huggingface.co/spaces/" + repo)
+          PY

@@ -41,8 +41,8 @@ pip install -r requirements.txt
 python app.py
 ```
 
-**Hugging Face Spaces:** create a Gradio Space and push this repository to it. The block at the top of this file
-is the Space configuration.
+**Hugging Face Space (permanent web address):** https://huggingface.co/spaces/muthuuk/virtualmdt-rx - updated automatically from GitHub on every change.
+The block at the top of this file is the Space configuration.
 
 ## What you see
 
