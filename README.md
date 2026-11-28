@@ -12,6 +12,8 @@ license: mit
 
 # VirtualMDT-Rx
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24599033.svg)](https://doi.org/10.5281/zenodo.24599033)
+
 **A virtual multidisciplinary team (MDT) for safer prescribing by GPs and consultants.**
 
 > **Research demonstrator on invented data. Not a medical device.** The medicine rules are a small, paraphrased,
@@ -184,3 +186,20 @@ Concept and paper: Naveen Rajagopal, Abhijay Jagini and Muthu Ramachandran. Soft
 Forti5 Technologies Ltd, Leeds, and CAIDS, University of South Africa. MIT licence.
 Open data: English Prescribing Dataset, NHS Business Services Authority (Open Government Licence v3.0); PubMed (US
 National Library of Medicine).
+
+## How to cite
+
+Ramachandran, M. (2026). *VirtualMDT-Rx: a virtual multidisciplinary team for safer prescribing by GPs and consultants
+(research demonstrator)* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24599033
+
+```bibtex
+@software{ramachandran_virtualmdt_rx_2026,
+  author    = {Ramachandran, Muthu},
+  title     = {{VirtualMDT-Rx: a virtual multidisciplinary team for safer prescribing by GPs and consultants (research demonstrator)}},
+  version   = {1.0.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24599033},
+  url       = {https://doi.org/10.5281/zenodo.24599033}
+}
+```
