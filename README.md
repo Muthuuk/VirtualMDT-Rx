@@ -41,7 +41,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-**Hugging Face Space (permanent web address):** https://huggingface.co/spaces/muthuuk/virtualmdt-rx - updated automatically from GitHub on every change.
+**Web app (permanent address):** https://virtualmdt-rx.onrender.com - hosted free on Render and updated automatically from GitHub on every change. It sleeps when unused, so the first visit can take about a minute.
 The block at the top of this file is the Space configuration.
 
 ## What you see

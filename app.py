@@ -1020,4 +1020,9 @@ def launch(**kwargs):
 
 
 if __name__ == "__main__":
-    launch()
+    # On a hosting service such as Render, listen on the port it gives us and accept outside visitors.
+    # On your own computer (no PORT set) this behaves exactly as before.
+    if os.environ.get("PORT"):
+        launch(server_name="0.0.0.0", server_port=int(os.environ["PORT"]))
+    else:
+        launch()

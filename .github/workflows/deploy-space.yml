@@ -11,6 +11,8 @@ on:
   workflow_dispatch:
 jobs:
   deploy:
+    # Only runs once a Space id is set (free Gradio Spaces now need ZeroGPU slots; this app is hosted on Render instead).
+    if: ${{ vars.HF_SPACE != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +32,7 @@ jobs:
           if not token:
               print("No HF_TOKEN secret yet - skipping the Hugging Face deploy."); raise SystemExit(0)
           api = HfApi(token=token)
-          repo = os.environ.get("HF_SPACE") or "muthuuk/virtualmdt-rx"
+          repo = os.environ["HF_SPACE"]
           if not api.repo_exists(repo, repo_type="space"):
               api.create_repo(repo, repo_type="space", space_sdk="gradio")
           # README.md carries the Space settings (title, Gradio version, app file) at its top.
