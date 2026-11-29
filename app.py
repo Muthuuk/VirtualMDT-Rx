@@ -21,6 +21,7 @@ import pandas as pd
 
 from vmdt import __version__, knowledge as kb, medreview, meeting, opendata, room3d
 from vmdt.audit import AuditLog
+from vmdt.consent import close_gate, open_gate
 from vmdt.contracts import ContractError, Notary
 from vmdt.ledger import new_salt
 from vmdt.batch import review_frame, synthetic_cohort
@@ -740,6 +741,7 @@ def build() -> gr.Blocks:
     if "fill_width" in inspect.signature(gr.Blocks.__init__).parameters:
         extra["fill_width"] = True          # use the whole window, so Compact really shows more
     with gr.Blocks(title="VirtualMDT-Rx", **extra) as demo:
+        main = open_gate("VirtualMDT-Rx", banner=False)   # research-use notice first; the warning bar below stays on every page
         with gr.Row(elem_classes=["vm-bar"]):
             gr.Markdown("# VirtualMDT-Rx\nA virtual multidisciplinary team for safer prescribing", elem_classes=["vm-title"])
             size = gr.Dropdown(["Compact", "Comfortable", "Large"], label="Display size", value="Comfortable", scale=0, min_width=200)
@@ -1009,6 +1011,7 @@ def build() -> gr.Blocks:
         size.change(None, size, None, js=SIZE_JS)
         theme_pick.change(None, theme_pick, None, js=THEME_JS)
         demo.load(None, None, [size, theme_pick], js=LOAD_JS)
+        close_gate(main)
     return demo
 
 
