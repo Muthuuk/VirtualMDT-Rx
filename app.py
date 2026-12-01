@@ -736,6 +736,11 @@ TILES = [  # (page, label, colour class)
 ]
 
 
+# Shared clinician feedback form for all five AI agent apps; this link pre-selects "VirtualMDT-Rx" in question 1.
+FEEDBACK_FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=avQQIp-I0UecSYeCHmv1UQ3bz4pAts1IrL2vItohW7FUM1FKN0JERjNON0lPSEpMWU5CSFVDSzY1VS4u"
+                     "&r2f3eb0c5080a474b989b28d08591d169=%22VirtualMDT-Rx%22")
+
+
 def build() -> gr.Blocks:
     extra = {} if _THEME_IN_LAUNCH else {"theme": _theme(), "css": CSS}
     if "fill_width" in inspect.signature(gr.Blocks.__init__).parameters:
@@ -746,6 +751,7 @@ def build() -> gr.Blocks:
             gr.Markdown("# VirtualMDT-Rx\nA virtual multidisciplinary team for safer prescribing", elem_classes=["vm-title"])
             size = gr.Dropdown(["Compact", "Comfortable", "Large"], label="Display size", value="Comfortable", scale=0, min_width=200)
             theme_pick = gr.Dropdown(["Light", "Dark", "High contrast"], label="Colours", value="Light", scale=0, min_width=200)
+            gr.Button("💬  Give feedback", link=FEEDBACK_FORM_URL, elem_classes=["vm-home", "vm-next"], scale=0, min_width=170)
         gr.HTML("<div class='vm-warn vm-thin'><b>Research demonstrator on invented data. Not a medical device.</b> "
                 "Do not enter real patient details. The rules are a small illustrative set, not the BNF or NICE guidance. "
                 "A qualified clinician makes every prescribing decision.</div>")
@@ -766,6 +772,8 @@ def build() -> gr.Blocks:
                 with gr.Row(elem_classes=["vm-tiles"]):
                     for page, label, cls in row:
                         tiles[page] = gr.Button(label, elem_classes=["vm-tile", cls])
+            gr.Markdown("**Clinicians:** after trying a case, please press **💬 Give feedback** (top right). It is a short, "
+                        "anonymous Microsoft Form (5-10 minutes) with VirtualMDT-Rx already selected. Please do not enter patient information.")
 
         # --------------------------------------------------------- REQUEST
         with gr.Column(visible=HIDE, elem_classes=["vm-page"]) as pg_request:
