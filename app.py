@@ -743,6 +743,8 @@ FEEDBACK_FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=a
 # Shared video for all the AI agent apps: why AI agents, their benefits and safety, shown with Trust-Sentinel.
 # Set to "" to hide the panel. Uses youtube-nocookie.com so no tracking cookies are set until the viewer presses play.
 WHY_AGENTS_VIDEO_ID = "k60rONKJUDI"
+# This app's own guided tour, shown open on the home page ("" hides it).
+TOUR_VIDEO_ID = "69s_WERD4Ss"
 
 
 def video_html(video_id: str, title: str) -> str:
@@ -783,6 +785,9 @@ def build() -> gr.Blocks:
 
         # ------------------------------------------------------------ HOME
         with gr.Column(visible=True, elem_classes=["vm-page"]) as pg_home:
+            if TOUR_VIDEO_ID:
+                with gr.Accordion("▶ New here? Watch the guided tour (under 2 minutes)", open=True):
+                    gr.HTML(video_html(TOUR_VIDEO_ID, "VirtualMDT-Rx: guided tour"))
             gr.Markdown("### Choose what you want to do")
             tiles = {}
             for row in (TILES[:4], TILES[4:]):
