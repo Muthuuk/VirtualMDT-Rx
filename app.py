@@ -5,6 +5,7 @@ patient details. A qualified clinician makes every prescribing decision.
 """
 from __future__ import annotations
 
+import pathlib
 import inspect
 import json
 import os
@@ -77,6 +78,7 @@ button.vm-tile:active,.vm-tile button:active{transform:rotateX(0deg) translateY(
 .t5{--hi:#f47aa9;--base:#d6457f;--lo:#b43568;--edge:#822148}
 .t6{--hi:#63cf78;--base:#2e9e44;--lo:#258238;--edge:#175a25}
 .t7{--hi:#5fd3f0;--base:#1596b8;--lo:#117a96;--edge:#0b5468}
+.t8{--hi:#ef7f74;--base:#c0392b;--lo:#a93226;--edge:#78221b}
 .vm-receipt{border-radius:16px;padding:16px 22px;background:linear-gradient(160deg,#e6f6fb,#dff0f7);border:2px solid #1596b8;color:#191919;margin-top:10px}
 .vm-receipt .big{font-size:1.3rem;font-weight:800}.vm-receipt .line{font-size:1.03rem;margin-top:5px;word-break:break-word}
 .vm-receipt code{background:#fff;padding:1px 6px;border-radius:6px;font-size:.92rem}
@@ -226,7 +228,7 @@ def med_review_html(res) -> str:
             "product information. 'No clash found' means none in this list.</p>")
 
 
-PAGES = ["home", "request", "meeting", "list", "data", "assurance", "log", "ledger", "about"]
+PAGES = ["home", "request", "meeting", "list", "data", "assurance", "log", "ledger", "blood", "about"]
 # Runs in the browser before a page change. It must hand the inputs back unchanged.
 SCROLL_TOP = "(...args) => { window.scrollTo({top: 0, behavior: 'smooth'}); return args; }"
 
@@ -732,6 +734,7 @@ TILES = [  # (page, label, colour class)
     ("assurance", "🛠️  Engineering and assurance\nRequirements, tests and targets", "t4"),
     ("log", "🔏  Decision log\nEvery decision, tamper-evident", "t5"),
     ("ledger", "⛓  Blockchain ledger\nSmart contracts, proofs and privacy", "t7"),
+    ("blood", "🩸  My blood test results\nUpload or type, explained simply", "t8"),
     ("about", "ℹ️  About and limits\nWhat is new, and what it cannot do", "t6"),
 ]
 
@@ -773,6 +776,34 @@ def usage_launch_patch(demo, app_key: str) -> None:
         kwargs["head"] = (kwargs.get("head") or "") + usage_head(app_key)
         return original(*args, **kwargs)
     demo.launch = launch
+
+
+# ---------------------------------------------------------------------------
+# My blood test results: a shared widget (bloodtests.js, next to this file) that reads a PDF or photo of a
+# blood test report, or typed numbers, and explains each result in plain English. It runs entirely in the
+# user's browser: the report is never uploaded to this server, saved or sent anywhere.
+_BLOODTESTS_JS = pathlib.Path(__file__).with_name("bloodtests.js")
+
+
+def bloodtest_head() -> str:
+    """The widget's script for the page head (empty if the file is missing, so the app still starts)."""
+    try:
+        code = _BLOODTESTS_JS.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    return "<script>" + code.replace("</script", "<\\/script") + "\nBloodTests.autoMount();</script>"
+
+
+def bloodtest_panel(app_key: str):
+    """Place the widget here; the script in the page head fills it in when it appears on screen."""
+    return gr.HTML(f'<div class="bt-root" data-app="{app_key}" style="--bt-accent:#B03A2E"></div>')
+
+
+_usage_head_counting = usage_head
+
+
+def usage_head(app_key: str) -> str:  # noqa: F811 - the counting tags plus the blood test widget
+    return _usage_head_counting(app_key) + bloodtest_head()
 
 # Shared video for all the AI agent apps: why AI agents, their benefits and safety, shown with Trust-Sentinel.
 # Set to "" to hide the panel. Uses youtube-nocookie.com so no tracking cookies are set until the viewer presses play.
@@ -1036,6 +1067,12 @@ def build() -> gr.Blocks:
             l_check.click(pharmacy_check, [notary_state, l_rx, l_code], l_check_out)
 
         # ----------------------------------------------------------- ABOUT
+        with gr.Column(visible=HIDE, elem_classes=["vm-page"]) as pg_blood:
+            with gr.Row():
+                home_button()
+                gr.Markdown("## My blood test results")
+            bloodtest_panel("virtualmdt-rx")
+
         with gr.Column(visible=HIDE, elem_classes=["vm-page"]) as pg_about:
             with gr.Row():
                 home_button()
@@ -1043,7 +1080,7 @@ def build() -> gr.Blocks:
             gr.Markdown(ABOUT)
 
         # ---------------------------------------------------------- wiring
-        pages = [pg_home, pg_request, pg_meeting, pg_list, pg_data, pg_assurance, pg_log, pg_ledger, pg_about]
+        pages = [pg_home, pg_request, pg_meeting, pg_list, pg_data, pg_assurance, pg_log, pg_ledger, pg_blood, pg_about]
         for page, btn in tiles.items():
             btn.click(lambda page=page: nav(page), None, pages, js=SCROLL_TOP)
         for b in homes:
